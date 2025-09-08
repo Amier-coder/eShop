@@ -1,0 +1,78 @@
+import React, { useState } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
+import { Link, useNavigate } from 'react-router-dom' 
+import Register from './Register'
+import Login from './Login'
+import Modal from './Modal'
+import { setSearchTerm } from '../redux/productSlice'
+
+const Navbar = () => {
+  const [isModelOpen, setIsModelOpen] = useState(false)
+  const [isLogin, setIsLogin] = useState(true)
+  const [search, setSearch] = useState()
+  const dispatch = useDispatch()
+  const navigate = useNavigate()
+
+  const handleSearch = (e) => {
+    e.preventDefault()
+    dispatch(setSearchTerm(search))
+    navigate('/filter')
+  }
+
+   const openSignUp = () => {
+       setIsLogin(false)
+       setIsModelOpen(true)
+   }   
+
+     const openLogin = () => {
+       setIsLogin(true)
+       setIsModelOpen(true)
+   } 
+
+  const products = useSelector(state => state.cart.products)
+  return (
+    <>
+      <nav className='bg-white shadow-md'>
+        <div className='conatiner mx-auto px-4 md:px-16 lg:px-24 py-4 flex justify-between items-center'>
+            <div className='text-lg font-bold'>
+              <Link to="/">e-Shop</Link>
+            </div>
+            <div className='relative flex-1 mx-4'>
+              <form onSubmit={handleSearch}>
+              <input type="text" placeholder='Search Product' className='w-full border py-2 px-4' onChange={(e) => setSearch(e.target.value)} />
+              <i className="fa-solid fa-magnifying-glass absolute top-3 right-3 text-red-500"></i>
+              </form>
+            </div>
+            <div className='flex items-center space-x-4'>
+              <Link to="/cart" className='relative'>
+               <i className="fa-solid fa-cart-shopping text-lg"></i>
+               {products.length > 0 && (
+                <span className="absolute top-0 text-xs w-3 left-3 bg-red-600 rounded-full flex justify-center items-center text-white">
+                  {products.length}
+                </span>
+               )}
+              </Link>
+              <button className='hidden md:block'
+              onClick={() => setIsModelOpen(true)}>
+                Login | Register
+              </button>
+              <button className='block md:hidden'>
+                <i className="fa-solid fa-user"></i>
+              </button>
+            </div>
+        </div>
+        <div className='flex items-center justify-center space-x-10 py-4 text-sm font-bold'>
+           <Link className='hover:underline' to="/">Home</Link>
+           <Link className='hover:underline' to="/shop">Shop</Link>
+         <Link className='hover:underline' to="/about">About</Link>
+          <Link className='hover:underline' to="/contact">Contact</Link>
+        </div>
+        <Modal isModelOpen={isModelOpen} setIsModelOpen={setIsModelOpen}>
+        {isLogin ? <Login openSignUp={openSignUp} />  : <Register openLogin={openLogin} /> }
+        </Modal>
+      </nav>
+    </>
+  )
+}
+
+export default Navbar
